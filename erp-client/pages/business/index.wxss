@@ -1,0 +1,73 @@
+/* pages/business/index.wxss */
+.business-container {
+  min-height: 100vh;
+  background-color: #f7f8fa;
+  padding: 24rpx;
+}
+
+.module-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.module-item {
+  background-color: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.module-header {
+  display: flex;
+  align-items: center;
+  padding: 32rpx;
+  border-bottom: 1rpx solid #ebedf0;
+}
+
+.module-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 24rpx;
+}
+
+.icon-text {
+  font-size: 32rpx;
+  color: #fff;
+  font-weight: 600;
+}
+
+.module-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #323233;
+}
+
+.module-children {
+  padding: 0 32rpx;
+}
+
+.child-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx 0;
+  border-bottom: 1rpx solid #ebedf0;
+}
+
+.child-item:last-child {
+  border-bottom: none;
+}
+
+.child-name {
+  font-size: 28rpx;
+  color: #323233;
+}
+
+.arrow {
+  font-size: 40rpx;
+  color: #c8c9cc;
+}

@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.erp.sale.mapper.SaleReportMapper">
+
+    <!-- 获取销售概览统计 -->
+    <select id="getOverview" resultType="com.erp.sale.domain.vo.SaleOverviewVO">
+        SELECT
+            COALESCE(SUM(o.total_amount), 0) AS totalAmount,
+            COUNT(DISTINCT o.id) AS orderCount,
+            COALESCE(AVG(o.total_amount), 0) AS avgOrderAmount,
+            COALESCE(
+                (SUM(oi.amount - oi.cost_price * oi.order_qty) / NULLIF(SUM(oi.amount), 0)) * 100,
+                0
+            ) AS grossProfitRate,
+            COALESCE(
+                (SELECT COUNT(*) FROM sale_return WHERE return_date BETWEEN #{startDate} AND #{endDate} AND deleted = 0) * 100.0 / NULLIF(COUNT(DISTINCT o.id), 0),
+                0
+            ) AS returnRate
+        FROM sale_order o
+        LEFT JOIN sale_order_item oi ON o.id = oi.order_id
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+          AND o.status >= 2
+    </select>
+
+    <!-- 获取上期销售概览统计（用于环比计算） -->
+    <select id="getLastPeriodOverview" resultType="com.erp.sale.domain.vo.SaleOverviewVO">
+        SELECT
+            COALESCE(SUM(o.total_amount), 0) AS totalAmount,
+            COUNT(DISTINCT o.id) AS orderCount,
+            COALESCE(AVG(o.total_amount), 0) AS avgOrderAmount
+        FROM sale_order o
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+          AND o.status >= 2
+    </select>
+
+    <!-- 获取销售趋势（按日） -->
+    <select id="getTrendByDay" resultType="com.erp.sale.domain.vo.SaleTrendVO">
+        SELECT
+            DATE_FORMAT(o.order_date, '%Y-%m-%d') AS date,
+            COALESCE(SUM(o.total_amount), 0) AS amount,
+            COUNT(DISTINCT o.id) AS orderCount,
+            COALESCE(AVG(o.total_amount), 0) AS avgAmount
+        FROM sale_order o
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+          AND o.status >= 2
+        GROUP BY DATE_FORMAT(o.order_date, '%Y-%m-%d')
+        ORDER BY date
+    </select>
+
+    <!-- 获取销售趋势（按周） -->
+    <select id="getTrendByWeek" resultType="com.erp.sale.domain.vo.SaleTrendVO">
+        SELECT
+            CONCAT(YEAR(o.order_date), '-W', LPAD(WEEK(o.order_date, 1), 2, '0')) AS date,
+            COALESCE(SUM(o.total_amount), 0) AS amount,
+            COUNT(DISTINCT o.id) AS orderCount,
+            COALESCE(AVG(o.total_amount), 0) AS avgAmount
+        FROM sale_order o
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+          AND o.status >= 2
+        GROUP BY YEAR(o.order_date), WEEK(o.order_date, 1)
+        ORDER BY date
+    </select>
+
+    <!-- 获取销售趋势（按月） -->
+    <select id="getTrendByMonth" resultType="com.erp.sale.domain.vo.SaleTrendVO">
+        SELECT
+            DATE_FORMAT(o.order_date, '%Y-%m') AS date,
+            COALESCE(SUM(o.total_amount), 0) AS amount,
+            COUNT(DISTINCT o.id) AS orderCount,
+            COALESCE(AVG(o.total_amount), 0) AS avgAmount
+        FROM sale_order o
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+          AND o.status >= 2
+        GROUP BY DATE_FORMAT(o.order_date, '%Y-%m')
+        ORDER BY date
+    </select>
+
+    <!-- 获取销售构成分析（按分类） -->
+    <select id="getCompositionByCategory" resultType="com.erp.sale.domain.vo.SaleCompositionVO">
+        SELECT
+            COALESCE(c.category_name, '未分类') AS name,
+            COALESCE(SUM(oi.amount), 0) AS amount,
+            COALESCE(
+                SUM(oi.amount) * 100.0 / NULLIF((SELECT SUM(amount) FROM sale_order_item oi2 
+                    INNER JOIN sale_order o2 ON oi2.order_id = o2.id 
+                    WHERE o2.order_date BETWEEN #{startDate} AND #{endDate} 
+                    AND o2.deleted = 0 AND o2.status >= 2), 0),
+                0
+            ) AS percentage
+        FROM sale_order_item oi
+        INNER JOIN sale_order o ON oi.order_id = o.id
+        LEFT JOIN base_goods g ON oi.goods_id = g.id
+        LEFT JOIN base_category c ON g.category_id = c.id
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+          AND o.status >= 2
+        GROUP BY c.id, c.category_name
+        ORDER BY amount DESC
+    </select>
+
+    <!-- 获取销售构成分析（按客户） -->
+    <select id="getCompositionByCustomer" resultType="com.erp.sale.domain.vo.SaleCompositionVO">
+        SELECT
+            o.customer_name AS name,
+            COALESCE(SUM(o.total_amount), 0) AS amount,
+            COALESCE(
+                SUM(o.total_amount) * 100.0 / NULLIF((SELECT SUM(total_amount) FROM sale_order 
+                    WHERE order_date BETWEEN #{startDate} AND #{endDate} 
+                    AND deleted = 0 AND status >= 2), 0),
+                0
+            ) AS percentage
+        FROM sale_order o
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+          AND o.status >= 2
+        GROUP BY o.customer_id, o.customer_name
+        ORDER BY amount DESC
+        LIMIT 10
+    </select>
+
+    <!-- 获取商品销售排行（按金额） -->
+    <select id="getGoodsRankingByAmount" resultType="com.erp.sale.domain.vo.GoodsRankingVO">
+        SELECT
+            oi.goods_id AS goodsId,
+            oi.goods_name AS goodsName,
+            oi.goods_code AS goodsCode,
+            COALESCE(SUM(oi.amount), 0) AS totalAmount,
+            COALESCE(SUM(oi.order_qty), 0) AS totalQty,
+            COUNT(DISTINCT oi.order_id) AS orderCount
+        FROM sale_order_item oi
+        INNER JOIN sale_order o ON oi.order_id = o.id
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+          AND o.status >= 2
+        GROUP BY oi.goods_id, oi.goods_name, oi.goods_code
+        ORDER BY totalAmount DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 获取商品销售排行（按数量） -->
+    <select id="getGoodsRankingByQty" resultType="com.erp.sale.domain.vo.GoodsRankingVO">
+        SELECT
+            oi.goods_id AS goodsId,
+            oi.goods_name AS goodsName,
+            oi.goods_code AS goodsCode,
+            COALESCE(SUM(oi.amount), 0) AS totalAmount,
+            COALESCE(SUM(oi.order_qty), 0) AS totalQty,
+            COUNT(DISTINCT oi.order_id) AS orderCount
+        FROM sale_order_item oi
+        INNER JOIN sale_order o ON oi.order_id = o.id
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+          AND o.status >= 2
+        GROUP BY oi.goods_id, oi.goods_name, oi.goods_code
+        ORDER BY totalQty DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 获取客户销售排行 -->
+    <select id="getCustomerRanking" resultType="com.erp.sale.domain.vo.CustomerRankingVO">
+        SELECT
+            o.customer_id AS customerId,
+            o.customer_name AS customerName,
+            COALESCE(SUM(o.total_amount), 0) AS totalAmount,
+            COUNT(DISTINCT o.id) AS orderCount,
+            COALESCE(AVG(o.total_amount), 0) AS avgAmount
+        FROM sale_order o
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+          AND o.status >= 2
+        GROUP BY o.customer_id, o.customer_name
+        ORDER BY totalAmount DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 获取销售员业绩统计 -->
+    <select id="getSalesmanPerformance" resultType="com.erp.sale.domain.vo.SalesmanPerformanceVO">
+        SELECT
+            o.salesman_id AS salesmanId,
+            u.username AS salesmanName,
+            COALESCE(SUM(o.total_amount), 0) AS totalAmount,
+            COUNT(DISTINCT o.id) AS orderCount,
+            100.0 AS completionRate
+        FROM sale_order o
+        LEFT JOIN sys_user u ON o.salesman_id = u.id
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+          AND o.status >= 2
+          AND o.salesman_id IS NOT NULL
+        GROUP BY o.salesman_id, u.username
+        ORDER BY totalAmount DESC
+    </select>
+
+    <!-- 获取订单状态分布 -->
+    <select id="getOrderStatus" resultType="com.erp.sale.domain.vo.OrderStatusVO">
+        SELECT
+            o.status,
+            CASE o.status
+                WHEN 0 THEN '草稿'
+                WHEN 1 THEN '待审核'
+                WHEN 2 THEN '已审核'
+                WHEN 3 THEN '部分发货'
+                WHEN 4 THEN '已发货'
+                WHEN 5 THEN '已完成'
+                WHEN 6 THEN '已关闭'
+                ELSE '未知'
+            END AS statusName,
+            COUNT(*) AS count,
+            COALESCE(
+                COUNT(*) * 100.0 / NULLIF((SELECT COUNT(*) FROM sale_order 
+                    WHERE order_date BETWEEN #{startDate} AND #{endDate} 
+                    AND deleted = 0), 0),
+                0
+            ) AS percentage
+        FROM sale_order o
+        WHERE o.order_date BETWEEN #{startDate} AND #{endDate}
+          AND o.deleted = 0
+        GROUP BY o.status
+        ORDER BY o.status
+    </select>
+
+</mapper>

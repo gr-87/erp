@@ -1,0 +1,60 @@
+<!--pages/approval/index.wxml-->
+<view class="approval-container">
+  <!-- 标签栏 -->
+  <view class="tabs">
+    <view 
+      class="tab-item {{activeTab === index ? 'active' : ''}}" 
+      wx:for="{{tabs}}" 
+      wx:key="index"
+      bindtap="onTabChange"
+      data-index="{{index}}"
+    >
+      <text class="tab-text">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 审批列表 -->
+  <view class="approval-list">
+    <view 
+      class="approval-item" 
+      wx:for="{{list}}" 
+      wx:key="id"
+      bindtap="onApprovalDetail"
+      data-item="{{item}}"
+    >
+      <view class="approval-header">
+        <text class="approval-title">{{item.title}}</text>
+        <view class="approval-status {{item.status}}">
+          <text class="status-text">{{item.statusText}}</text>
+        </view>
+      </view>
+      <view class="approval-info">
+        <text class="info-item">单号：{{item.bizNo}}</text>
+        <text class="info-item">申请人：{{item.applicant}}</text>
+      </view>
+      <view class="approval-info">
+        <text class="info-item">金额：¥{{formatAmount(item.amount)}}</text>
+        <text class="info-item">时间：{{formatDate(item.applyTime)}}</text>
+      </view>
+      <view class="approval-footer" wx:if="{{activeTab === 0}}">
+        <text class="current-node">当前节点：{{item.currentNode}}</text>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && list.length === 0}}">
+      <image class="empty-image" src="/assets/images/empty.png" mode="aspectFit"></image>
+      <text class="empty-text">暂无审批数据</text>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-state" wx:if="{{loading}}">
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 加载完成 -->
+    <view class="finished-state" wx:if="{{finished && list.length > 0}}">
+      <text class="finished-text">没有更多了</text>
+    </view>
+  </view>
+</view>

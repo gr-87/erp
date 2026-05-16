@@ -1,0 +1,87 @@
+<!--pages/workbench/index.wxml-->
+<view class="workbench-container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-info">
+      <image class="avatar" src="{{userInfo.avatar || '/assets/images/default-avatar.png'}}" mode="aspectFill"></image>
+      <view class="user-text">
+        <text class="username">{{userInfo.nickname || '用户'}}</text>
+        <text class="dept">{{userInfo.deptName || '未分配部门'}} · {{userInfo.roleName || '员工'}}</text>
+      </view>
+    </view>
+    <view class="user-action">
+      <text class="greeting">早上好！</text>
+    </view>
+  </view>
+
+  <!-- 待办事项 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="title-text">待办事项</text>
+    </view>
+    <view class="todo-grid">
+      <view class="todo-item" bindtap="onTodoItem" data-type="approval">
+        <text class="todo-count">{{todoData.pendingApproval}}</text>
+        <text class="todo-label">待审批</text>
+      </view>
+      <view class="todo-item" bindtap="onTodoItem" data-type="order">
+        <text class="todo-count">{{todoData.pendingOrder}}</text>
+        <text class="todo-label">待处理订单</text>
+      </view>
+      <view class="todo-item" bindtap="onTodoItem" data-type="stock">
+        <text class="todo-count warning">{{todoData.stockWarning}}</text>
+        <text class="todo-label">库存预警</text>
+      </view>
+      <view class="todo-item" bindtap="onTodoItem" data-type="receivable">
+        <text class="todo-count">{{todoData.overdueReceivable}}</text>
+        <text class="todo-label">逾期应收</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷功能 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="title-text">快捷功能</text>
+    </view>
+    <view class="quick-grid">
+      <view 
+        class="quick-item" 
+        wx:for="{{quickFunctions}}" 
+        wx:key="id"
+        bindtap="onQuickFunction"
+        data-url="{{item.url}}"
+      >
+        <view class="quick-icon">
+          <text class="icon-text">{{item.name.substring(0, 1)}}</text>
+        </view>
+        <text class="quick-label">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据概览 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="title-text">数据概览</text>
+    </view>
+    <view class="overview-card">
+      <view class="overview-item">
+        <text class="overview-label">今日销售额</text>
+        <text class="overview-value">¥{{overviewData.todaySales}}</text>
+      </view>
+      <view class="overview-item">
+        <text class="overview-label">今日订单</text>
+        <text class="overview-value">{{overviewData.todayOrders}}</text>
+      </view>
+      <view class="overview-item">
+        <text class="overview-label">本月销售额</text>
+        <text class="overview-value">¥{{overviewData.monthSales}}</text>
+      </view>
+      <view class="overview-item">
+        <text class="overview-label">库存预警</text>
+        <text class="overview-value warning">{{overviewData.stockWarningCount}}</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,258 @@
+.order-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #F5F5F5;
+}
+
+// 搜索栏
+.search-bar {
+  display: flex;
+  padding: 20rpx 30rpx;
+  background-color: #FFFFFF;
+  
+  .search-input {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background-color: #F5F5F5;
+    border-radius: 40rpx;
+    padding: 16rpx 30rpx;
+    
+    .iconfont {
+      font-size: 32rpx;
+      color: #999999;
+      margin-right: 16rpx;
+    }
+    
+    input {
+      flex: 1;
+      font-size: 28rpx;
+    }
+  }
+}
+
+// 状态标签
+.status-tabs {
+  display: flex;
+  background-color: #FFFFFF;
+  padding: 0 30rpx 20rpx;
+  overflow-x: auto;
+  white-space: nowrap;
+  
+  .tab-item {
+    flex-shrink: 0;
+    padding: 16rpx 24rpx;
+    font-size: 28rpx;
+    color: #666666;
+    position: relative;
+    
+    &.active {
+      color: #1890FF;
+      font-weight: bold;
+      
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40rpx;
+        height: 4rpx;
+        background-color: #1890FF;
+        border-radius: 2rpx;
+      }
+    }
+  }
+}
+
+// 列表
+.list-scroll {
+  flex: 1;
+  
+  .list-content {
+    padding: 20rpx 30rpx;
+  }
+  
+  .list-item {
+    background-color: #FFFFFF;
+    border-radius: 16rpx;
+    padding: 30rpx;
+    margin-bottom: 20rpx;
+    
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20rpx;
+      
+      .header-left {
+        display: flex;
+        align-items: center;
+        
+        .order-no {
+          font-size: 32rpx;
+          font-weight: bold;
+          color: #333333;
+          margin-right: 16rpx;
+        }
+        
+        .status-badge {
+          padding: 4rpx 16rpx;
+          border-radius: 8rpx;
+          font-size: 24rpx;
+          
+          &.status-draft {
+            background-color: #F0F0F0;
+            color: #999999;
+          }
+          
+          &.status-pending {
+            background-color: #FFF7E6;
+            color: #FA8C16;
+          }
+          
+          &.status-approved {
+            background-color: #F6FFED;
+            color: #52C41A;
+          }
+          
+          &.status-partial {
+            background-color: #E6F7FF;
+            color: #1890FF;
+          }
+          
+          &.status-completed {
+            background-color: #F0F0F0;
+            color: #666666;
+          }
+          
+          &.status-closed {
+            background-color: #FFF1F0;
+            color: #FF4D4F;
+          }
+        }
+      }
+      
+      .item-date {
+        font-size: 24rpx;
+        color: #999999;
+      }
+    }
+    
+    .item-info {
+      margin-bottom: 20rpx;
+      
+      .info-row {
+        display: flex;
+        font-size: 28rpx;
+        line-height: 48rpx;
+        
+        .label {
+          color: #999999;
+          width: 160rpx;
+        }
+        
+        .value {
+          flex: 1;
+          color: #333333;
+        }
+      }
+    }
+    
+    .item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 20rpx;
+      border-top: 1rpx solid #F0F0F0;
+      
+      .amount {
+        font-size: 32rpx;
+        font-weight: bold;
+        color: #FF4D4F;
+      }
+      
+      .action-btns {
+        display: flex;
+        gap: 16rpx;
+        
+        button {
+          padding: 8rpx 24rpx;
+          font-size: 24rpx;
+          line-height: 1.5;
+          border-radius: 8rpx;
+          
+          &.btn-edit {
+            background-color: #FFFFFF;
+            color: #1890FF;
+            border: 1rpx solid #1890FF;
+          }
+          
+          &.btn-submit {
+            background-color: #1890FF;
+            color: #FFFFFF;
+          }
+          
+          &.btn-audit {
+            background-color: #FA8C16;
+            color: #FFFFFF;
+          }
+          
+          &.btn-receipt {
+            background-color: #52C41A;
+            color: #FFFFFF;
+          }
+        }
+      }
+    }
+  }
+}
+
+// 空状态
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+  
+  .empty-icon {
+    font-size: 120rpx;
+    margin-bottom: 30rpx;
+  }
+  
+  .empty-text {
+    font-size: 28rpx;
+    color: #999999;
+  }
+}
+
+// 加载状态
+.loading-more,
+.no-more {
+  text-align: center;
+  padding: 30rpx 0;
+  font-size: 24rpx;
+  color: #999999;
+}
+
+// 悬浮按钮
+.fab-btn {
+  position: fixed;
+  right: 60rpx;
+  bottom: 120rpx;
+  width: 100rpx;
+  height: 100rpx;
+  background-color: #1890FF;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(24, 144, 255, 0.4);
+  
+  .iconfont {
+    font-size: 48rpx;
+    color: #FFFFFF;
+  }
+}

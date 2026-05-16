@@ -1,0 +1,48 @@
+<!--pages/login/index.wxml-->
+<view class="login-container">
+  <view class="login-header">
+    <view class="logo">
+      <text class="logo-icon">🛡️</text>
+    </view>
+    <text class="title">ERP 移动端</text>
+    <text class="subtitle">企业资源管理系统</text>
+    <text class="subtitle">高效协同 · 移动办公</text>
+  </view>
+
+  <view class="login-content">
+    <button 
+      class="login-btn wx-btn" 
+      bindtap="onWxLogin"
+      loading="{{loading}}"
+      disabled="{{loading || !agreed}}"
+    >
+      <text wx:if="{{!loading}}">📱 微信一键登录</text>
+      <text wx:else>登录中...</text>
+    </button>
+
+    <button 
+      class="login-btn phone-btn" 
+      bindtap="onPhoneLogin"
+    >
+      手机号验证登录
+    </button>
+
+    <view class="agreement">
+      <view class="checkbox-wrapper" bindtap="onToggleAgreement">
+        <view class="checkbox {{agreed ? 'checked' : ''}}">
+          <text wx:if="{{agreed}}" class="check-icon">✓</text>
+        </view>
+        <view class="agreement-content">
+          <text class="tips-text">我已阅读并同意 </text>
+          <text class="tips-link">《用户服务协议》</text>
+          <text class="tips-text"> 和 </text>
+          <text class="tips-link">《隐私政策》</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="login-footer">
+    <text class="footer-text">© 2024 ERP System. All rights reserved.</text>
+  </view>
+</view>

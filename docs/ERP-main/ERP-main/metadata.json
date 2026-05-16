@@ -1,0 +1,7 @@
+{
+  "name": "智能轻量化ERP系统",
+  "description": "一套轻量化、模块化的ERP系统，包含零售、采购、销售、库存及财务管理，并集成AI技术实现智能业务分析。",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

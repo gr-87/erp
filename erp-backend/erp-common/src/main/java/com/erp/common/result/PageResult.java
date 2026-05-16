@@ -1,0 +1,27 @@
+package com.erp.common.result;
+
+import lombok.Data;
+import java.util.List;
+
+/**
+ * 分页返回对象
+ */
+@Data
+public class PageResult<T> {
+    private List<T> list;
+    private Long total;
+    private Integer pageNum;
+    private Integer pageSize;
+    private Integer pages;
+
+    public static <T> PageResult<T> of(List<T> list, Long total, 
+                                        Integer pageNum, Integer pageSize) {
+        PageResult<T> result = new PageResult<>();
+        result.setList(list);
+        result.setTotal(total);
+        result.setPageNum(pageNum);
+        result.setPageSize(pageSize);
+        result.setPages((int) Math.ceil((double) total / pageSize));
+        return result;
+    }
+}

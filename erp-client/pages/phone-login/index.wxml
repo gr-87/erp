@@ -1,0 +1,78 @@
+<!--pages/phone-login/index.wxml-->
+<view class="phone-login-container">
+  <!-- 返回按钮 -->
+  <view class="back-btn" bindtap="onBack">
+    <text class="back-icon">←</text>
+  </view>
+
+  <!-- Logo 和标题 -->
+  <view class="login-header">
+    <view class="logo">
+      <text class="logo-icon">🛡️</text>
+    </view>
+    <text class="title">ERP 移动端</text>
+    <text class="subtitle">企业资源管理系统</text>
+    <text class="subtitle">高效协同 · 移动办公</text>
+  </view>
+
+  <!-- 表单区域 -->
+  <view class="form-container">
+    <!-- 手机号输入 -->
+    <view class="input-group">
+      <text class="input-icon">📱</text>
+      <input 
+        class="input-field" 
+        type="number" 
+        maxlength="11"
+        placeholder="请输入手机号"
+        value="{{phone}}"
+        bindinput="onPhoneInput"
+      />
+    </view>
+
+    <!-- 验证码输入 -->
+    <view class="input-group">
+      <text class="input-icon">🔐</text>
+      <input 
+        class="input-field" 
+        type="number" 
+        maxlength="6"
+        placeholder="请输入验证码"
+        value="{{code}}"
+        bindinput="onCodeInput"
+      />
+      <text 
+        class="code-btn {{canSendCode ? '' : 'disabled'}}" 
+        bindtap="onSendCode"
+      >
+        {{codeText}}
+      </text>
+    </view>
+
+    <!-- 登录按钮 -->
+    <button 
+      class="login-btn" 
+      bindtap="onLogin"
+      loading="{{loading}}"
+      disabled="{{loading || !phone || !code || !agreed}}"
+    >
+      登录
+    </button>
+  </view>
+
+  <!-- 协议 -->
+  <view class="agreement">
+    <view class="checkbox-wrapper" bindtap="onToggleAgreement">
+      <view class="checkbox {{agreed ? 'checked' : ''}}">
+        <text wx:if="{{agreed}}" class="check-icon">✓</text>
+      </view>
+      <view class="agreement-content">
+        <text class="agreement-text">我已阅读并同意 </text>
+        <text class="agreement-link">《用户服务协议》</text>
+        <text class="agreement-text"> 和 </text>
+        <text class="agreement-link">《隐私政策》</text>
+        <text class="agreement-text">，未注册绑定的手机号将自动创建账号。</text>
+      </view>
+    </view>
+  </view>
+</view>

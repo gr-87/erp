@@ -1,0 +1,55 @@
+package com.erp.finance.domain.vo;
+
+import lombok.Data;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+/**
+ * 付款单VO
+ */
+@Data
+public class PaymentVO {
+
+    private Long id;
+
+    /** 付款单号 */
+    private String paymentNo;
+
+    /** 供应商ID */
+    private Long supplierId;
+
+    /** 供应商名称 */
+    private String supplierName;
+
+    /** 付款日期 */
+    private LocalDate paymentDate;
+
+    /** 付款总金额 */
+    private BigDecimal totalAmount;
+
+    /** 付款方式(1银行转账 2现金 3支票) */
+    private Integer paymentMethod;
+
+    /** 付款账户 */
+    private String bankAccount;
+
+    /** 状态(0待审核 1已审核 2已驳回) */
+    private Integer status;
+
+    /** 制单人姓名 */
+    private String operatorName;
+
+    /** 审核人姓名 */
+    private String auditUserName;
+
+    /** 审核时间 */
+    private LocalDateTime auditTime;
+
+    /** 备注 */
+    private String remark;
+
+    /** 创建时间 */
+    private LocalDateTime createTime;
+}

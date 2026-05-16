@@ -1,0 +1,26 @@
+<!--pages/business/index.wxml-->
+<view class="business-container">
+  <view class="module-list">
+    <view class="module-item" wx:for="{{modules}}" wx:key="id">
+      <view class="module-header">
+        <view class="module-icon" style="background-color: {{item.color}}">
+          <text class="icon-text">{{item.name.substring(0, 2)}}</text>
+        </view>
+        <text class="module-name">{{item.name}}</text>
+      </view>
+      <view class="module-children">
+        <view 
+          class="child-item" 
+          wx:for="{{item.children}}" 
+          wx:key="name"
+          wx:for-item="child"
+          bindtap="onNavigate"
+          data-url="{{child.url}}"
+        >
+          <text class="child-name">{{child.name}}</text>
+          <text class="arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
